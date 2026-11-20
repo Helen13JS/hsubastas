@@ -225,3 +225,22 @@ Referencias oficiales: [PayPal Checkout](https://developer.paypal.com/studio/che
 [Auth en Edge Functions](https://supabase.com/docs/guides/functions/auth-headers),
 [Realtime y RLS](https://supabase.com/docs/guides/realtime/postgres-changes),
 [Tailwind con Vite](https://tailwindcss.com/docs/installation/using-vite).
+
+
+## Gestión profesional y actualización visual
+
+Aplicar `supabase/auction-images.sql` y después `supabase/professional-marketplace.sql`
+cuando estén instalados marketplace, awards, profile-whatsapp y chat.
+No ejecutar scripts antiguos de permisos después. La migración profesional conserva las
+firmas existentes de publicación/pujas, las adjudicaciones y las tablas de pagos/chat.
+Ver `PROFESSIONAL-MARKETPLACE.md` para reglas y pruebas.
+
+Ejecutar `npm.cmd test` y `npm.cmd run build`, y publicar una nueva versión en Vercel.
+No se requiere volver a desplegar paypal-checkout por estos cambios de diseño y gestión.
+
+
+### Imágenes desde el equipo
+
+Aplicar `supabase/auction-image-storage.sql` para habilitar el bucket público de
+imágenes JPG/PNG/WebP de hasta 5 MB, con carpetas por usuario. No requiere nuevas
+variables de entorno ni desplegar funciones de pago. Ver supabase/AUCTION-IMAGES-README.md.

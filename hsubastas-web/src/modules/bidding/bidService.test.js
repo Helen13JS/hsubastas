@@ -5,7 +5,7 @@ import { createBidService } from './bidService.js';
 test('listado usa RPC que autoriza contactos y ordena por precio en el servidor', async () => {
   const expected=[{id:'a',offered_amount:12},{id:'b',offered_amount:15}];
   const service=createBidService(async () => ({async rpc(name,args){
-    assert.equal(name,'list_auction_offers'); assert.deepEqual(args,{p_auction_id:'auction'});
+    assert.equal(name,'list_detailed_auction_offers'); assert.deepEqual(args,{p_auction_id:'auction'});
     return {data:expected,error:null};
   }}));
   assert.deepEqual(await service.list('auction'),expected);

@@ -1,5 +1,25 @@
 # HSubastas · hsubastas.com.bo
 
+## Identidad visual y evolución del producto
+
+El inicio utiliza una imagen ambiental original en WebP, encabezado adaptable sobre
+el hero, navegación superior y accesos reales al proceso de subastas. La marca vectorial
+HSubastas combina una H con una flecha descendente y se comparte entre menú, footer
+y favicon. Ver [identidad y procedencia de la imagen](BRAND-DESIGN.md).
+
+La [revisión de funciones profesionales pendientes](PROFESSIONAL-ROADMAP.md) detalla
+prioridades de acceso, proveedores, ciclo de subasta, pagos, entrega, disputas y escala.
+
+## Imágenes y diseño corporativo
+
+Los requerimientos admiten una imagen HTTPS opcional, con vista previa y visualización
+compartida en catálogo/detalle. Se incluyen ilustraciones locales para categorías y
+recursos no disponibles. Aplicar `supabase/auction-images.sql` para habilitar su guardado;
+ver [guía de imágenes](supabase/AUCTION-IMAGES-README.md).
+`src/assets/corporate.css` concentra la estética tierra/oliva, tipografía Inter/Montserrat,
+tarjetas con imagen y transiciones respetuosas de movimiento reducido. Los flujos de
+PayPal, QR y chats conservan sus permisos y usan los mismos estilos de superficie.
+
 ## Cierre comercial y canales institucionales
 
 Aplicar `supabase/commercial-close.sql` después de profile-whatsapp.sql. El detalle
@@ -42,8 +62,8 @@ Las rutas usan hash para funcionar en hosting estático sin reglas de reescritur
 AuthProvider conserva sesión y perfil compartidos. Los componentes usan los servicios
 existentes de Supabase. Pagos y chat requieren sus nuevas migraciones y la configuración
 de PayPal descrita en DEPLOYMENT.md.
-Los perfiles no se muestran como empresas verificadas: aún no existe un proceso de
-verificación empresarial en el backend. La campana muestra adjudicaciones y plazos
+La insignia de proveedor verificado requiere revisión institucional de administración,
+correo confirmado y WhatsApp registrado; no se concede por registrarse. La campana muestra adjudicaciones y plazos
 finalizados de la actividad real del usuario, consultados cada 30 segundos. No es
 un servicio de mensajes ni una suscripción a notificaciones push.
 
@@ -61,7 +81,7 @@ npm.cmd run build
 
 Las pruebas incluyen servicios y flujo de adjudicación, más renderizado de los
 componentes React con sesiones simuladas. `npm.cmd run test:portal` ejecuta solo
-la verificación del portal. No se realizó revisión visual ni prueba remota de Auth
+la verificación del portal. Hay revisión visual con estados aislados. No se realizó prueba remota de Auth
 o Realtime en este cambio. El PDF se genera en el navegador; Supabase aplica las
 políticas y funciones configuradas en los hitos anteriores.
 
@@ -323,3 +343,11 @@ Verificación manual: probar en móvil y escritorio, navegar con teclado, buscar
 por texto/ciudad, cambiar categoría, abrir/cerrar un detalle (incluido Escape),
 actualizar el catálogo y comprobar estado sin resultados. Con Supabase, probar
 una inserción/actualización desde SQL, cierre, expiración y pérdida de conexión.
+
+
+## Gestión profesional de requerimientos
+
+Consultar [PROFESSIONAL-MARKETPLACE.md](PROFESSIONAL-MARKETPLACE.md).
+La migración `supabase/professional-marketplace.sql` añade borradores privados,
+edición sin pujas, cancelación justificada, propuestas detalladas y verificación institucional.
+El hero de abastecimiento y los ajustes responsivos se documentan en BRAND-DESIGN.md.

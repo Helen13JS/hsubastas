@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../js/supabaseClient.js';
+import { proposalPayload } from '../auctions/professionalService.js';
 import { validateAmount } from '../auctions/marketplaceService.js';
 
 export function createBidService(getClient = getSupabaseClient) {
@@ -16,12 +17,16 @@ export function createBidService(getClient = getSupabaseClient) {
       return () => { void supabase.removeChannel(channel); };
     },
     async list(id) {
-      const { data, error } = await (await client()).rpc('list_auction_offers', { p_auction_id: id });
+      const connection = await client();
+      let result = await connection.rpc('list_detailed_auction_offers', {p_auction_id:id});
+      if (result.error?.code === 'PGRST202') result = await connection.rpc('list_auction_offers', {p_auction_id:id});
+      const {data,error} = result;
       if (error) throw error;
       return data;
     },
-    async submit(id, amount) {
-      const { data, error } = await (await client()).rpc('submit_bid', { p_auction_id: id, p_amount: validateAmount(amount) });
+    async submit(id, amount, details) {
+      const args = {p_auction_id:id,p_amount:validateAmount(amount)};
+      const {data,error} = details ? await (await client()).rpc('submit_detailed_bid', {...args,...proposalPayload(details)}) : await (await client()).rpc('submit_bid',args);
       if (error) throw error;
       return data;
     },

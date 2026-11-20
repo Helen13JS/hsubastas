@@ -71,7 +71,7 @@ export default function PayPalCheckout({ auctionId, disabled = false, onUpdated 
       {canCheckout && !configured && <p role="status">{clientId ? paymentError(new Error('CLIENT_ID_MISMATCH')) : 'PayPal pendiente de habilitación.'}</p>}
     </>}
     {error && <p className="market-status error" role="alert">{error}</p>}
-    <button type="button" className="text-button" disabled={busy} onClick={load}>{busy ? 'Consultando…' : 'Actualizar estado del pago'}</button>
+    <button type="button" className="text-link" disabled={busy} onClick={load}>{busy ? 'Consultando…' : 'Actualizar estado del pago'}</button>
     <p className="paypal-security">Conexión HTTPS/TLS con PayPal. Tus datos de pago se introducen en PayPal, no en HSubastas.</p>
   </section>;
 }

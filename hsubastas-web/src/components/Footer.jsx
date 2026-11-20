@@ -1,11 +1,12 @@
 import React from "react";
 import SocialIcon from './SocialIcon.jsx';
 import {getSocialLinks} from '../socialLinks.js';
+import BrandLogo from './BrandLogo.jsx';
 function Footer() {
   const channels=getSocialLinks();
   return <footer>
       <div className="container footer-top">
-        <div><a className="brand" href="#/inicio"><span className="brand-icon" aria-hidden="true">h<span>↘</span></span>HSubastas.</a><p>Conectamos necesidades con oportunidades.</p></div>
+        <div><BrandLogo footer/><p>Conectamos necesidades con oportunidades.</p></div>
         <div><span className="small-label">COMERCIO ELECTRÓNICO EN BOLIVIA</span><p>Plataforma de subastas inversas C2B / B2B</p><a href="https://hsubastas.com.bo">hsubastas.com.bo <span aria-hidden="true">↗</span></a></div>
         <div className="footer-social"><span className="small-label">HSUBASTAS EN REDES</span>
           <nav aria-label="Redes sociales de HSubastas" className="social-links">

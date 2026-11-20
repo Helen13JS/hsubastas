@@ -15,6 +15,10 @@ import TechnologyView from './views/TechnologyView.jsx';
 import QRCheckout, { qrStatusLabel } from './components/QRCheckout.jsx';
 import PaymentAdminPanel from './components/PaymentAdminPanel.jsx';
 import PayPalProvider from './context/PayPalProvider.jsx';
+import AuctionCard from './components/AuctionCard.jsx';
+import AuctionImage from './components/AuctionImage.jsx';
+import BrandLogo from './components/BrandLogo.jsx';
+import {VerifiedBadge} from './components/ProviderVerification.jsx';
 import {getSocialLinks} from './socialLinks.js';
 const guest = { user: null, session: null, profile: null, loading: false, error: "", service: {}, refresh() {
 } };
@@ -49,11 +53,24 @@ const home = render(<HomeView navigate={() => {
 assert.match(home, /Optimiza tus adquisiciones/);
 assert.match(home, /Términos y Condiciones/);
 assert.match(home, /Preguntas frecuentes/);
+assert.match(home, /editorial-hero-image/);
+assert.match(home, /Fotografía referencial/);
+assert.match(home, /hero-supply-chain/);
+assert.ok(home.includes('fetchPriority="high"'));
+assert.ok(home.includes('#/subastas?category=Tecnolog%C3%ADa'));
+assert.match(render(<BrandLogo/>), /brand-symbol/);
+assert.match(render(<BrandLogo/>), /SUBASTAS INVERSAS/);
+assert.equal(render(<VerifiedBadge verified={false}/>), '');
+assert.equal(render(<VerifiedBadge verified="true"/>), '');
+assert.match(render(<VerifiedBadge verified={true}/>), /Proveedor Verificado/);
 const catalog = render(<AuctionsView openAuth={() => {
 }} navigate={() => {
 }} query={new URLSearchParams()} />);
 assert.match(catalog, /Explorar subastas inversas/);
 assert.match(catalog, /Mi actividad/);
+const categoryCatalog=render(<AuctionsView openAuth={()=>{}} navigate={()=>{}} query={new URLSearchParams('category=Servicios')}/>);
+assert.match(categoryCatalog, /role="combobox"/);
+assert.match(categoryCatalog, />Servicios<\/span>/);
 const gated = render(<CreateView openAuth={() => {
 }} navigate={() => {
 }} />);
@@ -63,12 +80,27 @@ const create = render(<CreateView openAuth={() => {
 }} navigate={() => {
 }} />, member);
 for (const name of ["title", "description", "category", "city", "max_budget", "ends_at"]) assert.ok(create.includes(`name="${name}"`));
+assert.ok(create.includes('name="image_url"'));
+assert.match(create,/Imagen representativa/);
+assert.match(create,/Desde mi equipo/);
+assert.match(create,/accept="image\/jpeg,image\/png,image\/webp"/);
+assert.match(create,/role="combobox"/);
+assert.match(create,/aria-required="true"/);
+assert.ok(!create.includes('name="image_url" type="url" required'));
+const picturedAuction={id:'image-auction',title:'Equipos de oficina',description:'Diez equipos',category:'Tecnología',city:'Sucre',max_budget:45000,status:'active',ends_at:'2099-01-01',image_url:'https://images.example.com/equipos.jpg'};
+const picturedCard=render(<AuctionCard auction={picturedAuction} onSelect={()=>{}}/>);
+assert.match(picturedCard,/https:\/\/images.example.com\/equipos.jpg/);
+assert.match(picturedCard,/referrerPolicy="no-referrer"/);
+assert.match(picturedCard,/Ver requerimiento: Equipos de oficina/);
+assert.match(render(<AuctionImage category="Servicios" url="javascript:alert(1)"/>),/Imagen referencial/);
+assert.ok(!render(<AuctionImage category="Servicios" url="javascript:alert(1)"/>).includes('javascript:'));
 assert.match(create, /Vista previa del PDF/);
 const profile = render(<ProfileView openAuth={() => {
 }} />, member);
 assert.match(profile, /persona@example.com/);
 assert.match(profile, /Guardar WhatsApp/);
-assert.match(profile, /Sin verificación empresarial/);
+assert.match(profile, /Verificación institucional/);
+assert.ok(!profile.includes("✓ Proveedor Verificado"));
 assert.match(profile, /59171234567/);
 const footer = render(<Footer />);
 assert.match(footer, /facebook.com\/profile.php\?id=61595687231821/);

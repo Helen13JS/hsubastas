@@ -3,7 +3,8 @@ import { getSupabaseClient } from '../../js/supabaseClient.js';
 // Admite el esquema inicial y la tabla existente que usa deadline.
 let schema = 'current';
 const columns = {
-  current: 'id,title,description,category,city,max_budget,ends_at,status',
+  current: 'id,title,description,category,city,max_budget,ends_at,status,image_url',
+  withoutImage: 'id,title,description,category,city,max_budget,ends_at,status',
   legacy: 'id,title,description,max_budget,deadline,status',
 };
 
@@ -14,6 +15,7 @@ export function normalizeAuction(auction) {
     category: auction.category || 'Sin categoría',
     city: auction.city || 'Ciudad no especificada',
     ends_at: auction.ends_at ?? auction.deadline,
+    image_url: auction.image_url || null,
   };
 }
 
@@ -48,8 +50,12 @@ export async function listActiveAuctions() {
   if (!client) return null;
   let result = await queryAuctions(client);
   if (schema === 'current' && result.error?.code === '42703') {
-    schema = 'legacy';
+    schema = /image_url/.test(result.error.message || '') ? 'withoutImage' : 'legacy';
     result = await queryAuctions(client);
+    if (schema === 'withoutImage' && result.error?.code === '42703') {
+      schema = 'legacy';
+      result = await queryAuctions(client);
+    }
     if (result.error) schema = 'current';
   }
   const { data, error } = result;

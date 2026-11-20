@@ -8,4 +8,7 @@ import "./modules/auctions/marketplace.css";
 import "./assets/portal.css";
 import "./assets/tailwind.css";
 import "./assets/communications.css";
+import "./assets/corporate.css";
+import "./assets/editorial.css";
+import "./assets/select-menu.css";
 createRoot(document.getElementById("root")).render(<PayPalProvider><AuthProvider><App /></AuthProvider></PayPalProvider>);
