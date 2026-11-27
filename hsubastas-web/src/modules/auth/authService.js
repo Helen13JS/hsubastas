@@ -27,6 +27,18 @@ export function createAuthService(getClient = getSupabaseClient) {
       if (error) throw error;
       return data;
     },
+    async requestPasswordReset(email) {
+      const {error} = await (await client()).auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/?recovery=1`,
+      });
+      if (error) throw error;
+    },
+    async updatePassword(password) {
+      if (typeof password !== 'string' || password.length < 8) throw Object.assign(new Error('WEAK_PASSWORD'),{code:'weak_password'});
+      const {data,error} = await (await client()).auth.updateUser({password});
+      if (error) throw error;
+      return data;
+    },
     async signOut() {
       const { error } = await (await client()).auth.signOut({ scope: 'local' });
       if (error) throw error;
@@ -51,6 +63,7 @@ export function createAuthService(getClient = getSupabaseClient) {
 }
 
 export function authErrorMessage(error) {
+  if (error?.message === 'RECOVERY_SESSION_REQUIRED') return 'Abre el enlace de recuperación recibido por correo e inténtalo de nuevo.';
   if (error?.message === 'INVALID_PHONE') return 'Usa un celular boliviano de 8 dígitos que empiece por 6 o 7, con o sin +591.';
   if (error?.message === 'AUTH_REQUIRED') return 'Inicia sesión para actualizar tu WhatsApp.';
   if (error?.message === 'PROFILE_REQUIRED') return 'No se encontró tu perfil. Actualiza los datos de Mi cuenta.';

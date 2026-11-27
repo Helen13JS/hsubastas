@@ -115,7 +115,7 @@ try {
         await evaluate(`(()=>{const button=document.querySelectorAll('[role=combobox]')[${index}];button.focus();button.click();return true;})()`);
         await delay(100);
         const metrics=await evaluate(`(()=>{const list=document.querySelector('[role=listbox]'),r=list?.getBoundingClientRect();return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,open:!!list,options:list?.querySelectorAll('[role=option]').length,inside:!!r&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight};})()`);
-        if(!metrics.open||!metrics.inside)throw new Error('Selector fuera de pantalla: '+name+' '+width);
+        if(!metrics.open||!metrics.inside)throw new Error('Selector fuera de pantalla: '+name+' '+width+' '+JSON.stringify(metrics));
         const screenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
         await writeFile(path.join(directory,`select-${name}-${width}.png`),Buffer.from(screenshot.data,'base64'));
         await send('Input.dispatchKeyEvent',{type:'keyDown',key:'End'});

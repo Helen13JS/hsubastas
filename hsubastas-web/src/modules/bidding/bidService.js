@@ -9,11 +9,11 @@ export function createBidService(getClient = getSupabaseClient) {
     return result;
   }
   return {
-    async watch(id, onChange) {
+    async watch(id, onChange, onStatus = () => {}) {
       const supabase = await client();
       const channel = supabase.channel(`auction-bids-${id}`)
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'bids',filter:`auction_id=eq.${id}`},onChange)
-        .subscribe();
+        .subscribe(onStatus);
       return () => { void supabase.removeChannel(channel); };
     },
     async list(id) {

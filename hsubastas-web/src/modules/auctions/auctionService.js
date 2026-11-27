@@ -63,6 +63,24 @@ export async function listActiveAuctions() {
   return data.map(normalizeAuction);
 }
 
+export function createAuctionSearch(getClient=getSupabaseClient,fallback=listActiveAuctions){
+  return async ({search='',category='',limit=12,offset=0}={})=>{
+    const client=await getClient();
+    if(!client)throw new Error('AUTH_REQUIRED');
+    const {data,error}=await client.rpc('search_active_auctions',{
+      p_search:String(search).trim().slice(0,120),p_category:category||null,p_limit:limit,p_offset:offset,
+    });
+    if(error?.code==='PGRST202'){
+      const all=await fallback();
+      const term=String(search).trim().toLocaleLowerCase('es');
+      return all.filter(item=>(!category||item.category===category)&&(!term||`${item.title} ${item.description} ${item.city}`.toLocaleLowerCase('es').includes(term))).slice(offset,offset+limit);
+    }
+    if(error)throw error;
+    return (data||[]).map(normalizeAuction);
+  };
+}
+export const searchActiveAuctions=createAuctionSearch();
+
 export async function watchAuctions(onChange, onStatus) {
   const client = await getSupabaseClient();
   if (!client) return () => {};

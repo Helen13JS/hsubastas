@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 *.local
+supabase/.temp/qa-new-migrations.sql
+supabase/.temp/apply-new-migrations.sql

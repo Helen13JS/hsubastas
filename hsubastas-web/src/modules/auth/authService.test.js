@@ -85,3 +85,16 @@ test('WhatsApp del perfil: normaliza, permite retirar y no acepta un UUID ajeno'
   await assert.rejects(service.updateWhatsApp('123'),/INVALID_PHONE/);
   assert.deepEqual(values,['59176543210',null]);
 });
+
+test('recuperación usa el origen autorizado y no registra la contraseña en el perfil', async()=>{
+  globalThis.window={location:{origin:'https://hsubastas.vercel.app'}};
+  const calls=[];
+  const service=createAuthService(async()=>({auth:{
+    async resetPasswordForEmail(email,options){calls.push(['reset',email,options]);return {error:null};},
+    async updateUser(values){calls.push(['update',values]);return {data:{user:{id:'u1'}},error:null};},
+  }}));
+  await service.requestPasswordReset(' ana@example.com ');
+  await assert.rejects(service.updatePassword('123'),{code:'weak_password'});
+  await service.updatePassword('nueva-clave-segura');
+  assert.deepEqual(calls,[['reset','ana@example.com',{redirectTo:'https://hsubastas.vercel.app/?recovery=1'}],['update',{password:'nueva-clave-segura'}]]);
+});

@@ -10,6 +10,7 @@ import CommercialClosePanel from './CommercialClosePanel.jsx';
 import { createProfessionalService } from '../modules/auctions/professionalService.js';
 import { VerifiedBadge } from './ProviderVerification.jsx';
 import AuctionImage from './AuctionImage.jsx';
+import BidLeaderboard from './BidLeaderboard.jsx';
 const professional = createProfessionalService();
 const service = createMarketplaceService(), bids = createBidService();
 const money = new Intl.NumberFormat("es-BO", { style: "currency", currency: "BOB", minimumFractionDigits: 2 });
@@ -29,6 +30,7 @@ function AuctionDetail({ initial, demo = false, onClose, onUpdated, openAuth }) 
   const [auction, setAuction] = useState(initial), [offers, setOffers] = useState([]), [buyerPhone, setBuyerPhone] = useState(null), [verified, setVerified] = useState(false), [offersLoaded, setOffersLoaded] = useState(false);
   const [message, setMessage] = useState(""), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [pending, setPending] = useState(null);
   const [cancelling,setCancelling]=useState(false);
+  const [bidsLive,setBidsLive]=useState(false);
   const [closure,setClosure]=useState(null),[closureError,setClosureError]=useState('');
   const mounted = useRef(true), revision = useRef(0), identity = useRef(user?.id);
   identity.current = user?.id;
@@ -82,6 +84,7 @@ function AuctionDetail({ initial, demo = false, onClose, onUpdated, openAuth }) 
     setVerified(false);
     setPending(null);
     setMessage("");
+    setBidsLive(false);
     void load();
     let stop = () => {
     }, timer;
@@ -91,11 +94,12 @@ function AuctionDetail({ initial, demo = false, onClose, onUpdated, openAuth }) 
       timer = setTimeout(() => {
         if (active) void load();
       }, 150);
+    }, status => {
+      if (active) setBidsLive(status === 'SUBSCRIBED');
     }).then((cleanup) => {
       if (active) stop = cleanup;
       else cleanup();
-    }).catch(() => {
-    });
+    }).catch(() => {if(active)setBidsLive(false);});
     const interval = setInterval(() => {
       if (!document.hidden) void load();
     }, 15e3);
@@ -180,6 +184,7 @@ function AuctionDetail({ initial, demo = false, onClose, onUpdated, openAuth }) 
     {auction.status==='cancelled'&&auction.cancellation_reason&&<p className="market-status"><strong>Motivo de cancelación: </strong>{auction.cancellation_reason}</p>}
     {owner&&verified&&!demo&&auction.status==='active'&&!auction.awarded_bid_id&&<section className="owner-management"><h3>Gestionar requerimiento</h3><p className="market-help">La edición está disponible antes de la primera oferta y del vencimiento. La cancelación conserva el historial.</p><div className="form-actions">{offersLoaded&&!offers.length&&!closed&&<a className="button button-outline" href={`#/publicar?edit=${auction.id}`} onClick={onClose}>Editar requerimiento</a>}<button type="button" className="button button-outline" disabled={busy} onClick={()=>setCancelling(value=>!value)}>{cancelling?'Volver sin cancelar':'Cancelar requerimiento'}</button></div>{cancelling&&<form className="market-form cancellation-form" onSubmit={cancel}><label>Motivo justificado<textarea name="reason" required minLength={10} maxLength={1000} rows={3} disabled={busy}/></label><p className="market-help">La cancelación es definitiva. Los participantes podrán consultar este motivo.</p><button className="button button-dark" disabled={busy}>Confirmar cancelación definitiva</button></form>}</section>}
     {user&&verified&&auction.awarded_bid_id&&<><CommercialClosePanel key={auction.awarded_bid_id} auction={auction} closure={closure}/>{closureError&&<p className="market-status" data-error="true" role="status">{closureError}</p>}</>}
+    {user&&!demo&&offersLoaded&&<BidLeaderboard offers={offers} live={bidsLive} closed={closed}/>}
     <OfferHistory awarded={Boolean(auction.awarded_bid_id)} count={offers.length}><section className="bid-section"><div className="bid-section-heading"><h3>Ofertas a la baja</h3>{user&&!demo&&<span className="offers-count">{offers.length} {offers.length===1?'oferta':'ofertas'}</span>}</div>{demo ? <p className="notice">Ejemplo ilustrativo. Las ofertas requieren una subasta real.</p> : !user ? <><p>Inicia sesión para ver ofertas y contactos.</p><button className="button button-dark" onClick={() => {
     onClose();
     openAuth("login");
@@ -189,7 +194,7 @@ function AuctionDetail({ initial, demo = false, onClose, onUpdated, openAuth }) 
     const winner = auction.awarded_bid_id === bid.id, url = owner ? contact(bid.whatsapp_phone, auction.title, winner ? awardSummary(auction, bid) : null) : null;
     return <li key={bid.id} className={winner ? "winning-offer" : ""}>
       <div className="offer-summary">
-        <div className="offer-identity"><span className="offer-badge">{winner?'✓ Oferta adjudicada':index===0?'Mejor precio':`Oferta ${index+1}`}</span><strong className="offer-provider">{bid.provider_name||'Proveedor'}</strong><VerifiedBadge verified={bid.provider_verified}/><time dateTime={bid.created_at}>{date.format(new Date(bid.created_at))}</time></div>
+        <div className="offer-identity"><span className="offer-badge">{winner?'✓ Oferta adjudicada':bid.provider_position===1?'1.º lugar':bid.provider_position===2?'2.º lugar':bid.provider_position?`${bid.provider_position}.º lugar`:index===0?'Mejor precio':`Oferta anterior ${index+1}`}</span><strong className="offer-provider">{bid.is_my_offer?'Tu oferta':bid.provider_name||'Proveedor'}</strong><VerifiedBadge verified={bid.provider_verified}/><time dateTime={bid.created_at}>{date.format(new Date(bid.created_at))}</time></div>
         <div className="offer-price-contact"><strong className="offer-price">{money.format(bid.offered_amount)}</strong>{url&&<WhatsAppLink href={url} label={`Contactar a ${bid.provider_name||'este proveedor'} por WhatsApp`}/>}</div>
       </div>
       {(bid.delivery_days || bid.warranty || bid.technical_notes)&&<dl className="proposal-conditions">{bid.delivery_days&&<><dt>Plazo de entrega</dt><dd>{bid.delivery_days} días</dd></>}{bid.warranty&&<><dt>Garantía</dt><dd>{bid.warranty}</dd></>}{bid.technical_notes&&<><dt>Notas técnicas</dt><dd>{bid.technical_notes}</dd></>}</dl>}

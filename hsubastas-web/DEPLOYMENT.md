@@ -229,6 +229,123 @@ Referencias oficiales: [PayPal Checkout](https://developer.paypal.com/studio/che
 
 ## Gestión profesional y actualización visual
 
+### Paneles de usuario y administración
+
+Después de `professional-marketplace.sql`, ejecutar `supabase/admin-dashboard.sql`
+en el SQL Editor. La función devuelve solo cifras agregadas y comprueba que la
+sesión pertenezca a `platform_admins`. No concede acceso a la tabla administrativa
+desde el navegador. `/#/panel` reúne actividad y borradores del usuario; el enlace
+de administración aparece allí únicamente para cuentas autorizadas. El panel
+`/#/administracion` muestra cifras de operación, revisión institucional y QR;
+la bandeja de conversaciones permanece en el widget Soporte.
+
+Una compilación correcta no aplica esta migración ni publica automáticamente la
+versión en Vercel. Revisar las cifras y permisos con un administrador y una cuenta
+ordinaria después de aplicar SQL y desplegar el frontend.
+
+### Recuperación de contraseña
+
+El acceso incluye **Olvidé mi contraseña**. Supabase Auth envía un enlace al correo;
+la página de retorno `/?recovery=1` permite establecer una nueva contraseña una vez
+restaurada la sesión. Autorizar `https://hsubastas.vercel.app/` y el dominio definitivo
+en Auth Redirect URLs y verificar el correo de recuperación, enlace vencido y
+redirección en producción. El envío depende de SMTP y límites del proyecto Supabase.
+
+### Entrega y reclamos
+
+Aplicar `supabase/fulfillment.sql` después de `commercial-close.sql`, `chat.sql` y
+`admin-dashboard.sql`. El panel de cierre mostrará aceptación del proveedor,
+entrega en curso, recepción y conformidad del comprador. Las transiciones se
+validan y registran en servidor. Comprador y ganador pueden abrir un reclamo con
+motivo; mientras esté abierto no se avanza la entrega. Administración lo consulta
+en su panel y registra una resolución motivada. La resolución permite continuar
+el seguimiento; no mueve dinero ni ejecuta reembolsos.
+
+Verificar en dos sesiones que solo proveedor puede aceptar/marcar entrega y solo
+comprador puede confirmar recepción/conformidad. Un tercero y un visitante no
+deben poder consultar ni modificar el seguimiento. Probar también dos acciones
+simultáneas, reclamo abierto y resolución administrativa.
+
+### Moderación de publicaciones
+
+Aplicar `supabase/admin-moderation.sql` después de `admin-dashboard.sql` y
+`professional-marketplace.sql`. La bandeja administrativa muestra las últimas
+50 publicaciones y permite retirar una subasta activa no adjudicada, con un
+motivo de 20 a 1000 caracteres. La función SQL comprueba de nuevo el permiso y
+el estado bajo bloqueo de fila, conserva ofertas y registra actor, motivo y fecha.
+Una adjudicación o una cancelación previa impide el retiro. El propietario y los
+participantes conservan acceso al historial cancelado según las políticas vigentes.
+Probar con dos sesiones que una cuenta ordinaria no puede llamar las RPC de
+moderación, incluso si abre la ruta administrativa manualmente.
+
+### Perfil empresarial privado
+
+Aplicar `supabase/business-profiles.sql` después de `auth.sql` y
+`professional-marketplace.sql`. En Mi cuenta se podrán guardar nombre comercial,
+ciudad, especialidad y sitio HTTPS. La tabla no tiene permisos directos del
+navegador; las dos RPC solo consultan y actualizan la fila de la sesión activa.
+Estos campos son autodeclarados, privados y no conceden la insignia de proveedor
+verificado. Probar guardar, recargar y cambiar de cuenta: ningún usuario debe
+consultar el perfil empresarial de otro mediante esas RPC.
+
+### Búsqueda del catálogo
+
+Aplicar `supabase/auction-search.sql` después de `auction-images.sql`. El
+explorador consulta Supabase por texto y categoría en bloques de 12, ordenados
+por fecha de cierre. **Cargar más subastas** trae el siguiente bloque. La RPC
+limita búsqueda, tamaño y desplazamiento y devuelve exclusivamente publicaciones
+activas con plazo vigente; no expone contactos ni identificadores de compradores.
+Mi actividad conserva su consulta privada existente. Verificar que invitado y
+usuario autenticado reciben los mismos datos públicos, que una subasta vencida
+desaparece y que el filtro no omite resultados al avanzar de página.
+
+### Notificaciones persistentes
+
+Aplicar `supabase/notifications.sql` después de `awards.sql` y
+`professional-marketplace.sql`. Los triggers registran una nueva oferta para el
+comprador, una adjudicación para el proveedor ganador y una cancelación para
+proveedores participantes. La campana muestra hasta 20 avisos de la cuenta y
+permite marcarlos como leídos; actualiza cada 30 segundos. Las tablas no admiten
+lectura ni escritura directa desde el navegador: las RPC filtran por `auth.uid()`.
+Probar con dos cuentas que un usuario no pueda leer o marcar avisos ajenos y
+que los eventos anteriores a la migración no aparezcan retroactivamente.
+
+### Registro automático de plazos vencidos
+
+Aplicar `supabase/auction-deadlines.sql` después de `notifications.sql`.
+Habilitar `pg_cron` en el proyecto y ejecutar una vez
+`supabase/auction-deadlines-cron.sql` desde SQL Editor. El trabajo corre cada
+minuto, marca `expired_at` en lotes de hasta 100 y crea un aviso para comprador
+y proveedores participantes sin duplicarlo en ejecuciones posteriores. El
+catálogo ya oculta las subastas vencidas y las pujas tardías se rechazan en
+servidor. Se conserva la posibilidad de adjudicar una oferta anterior al plazo.
+Revisar `cron.job` y `cron.job_run_details` para comprobar que el trabajo quedó
+programado y se ejecuta; en un proyecto nuevo sin `pg_cron`, el script de
+programación informará que debe habilitarse la extensión.
+
+### Evaluaciones de operaciones completadas
+
+Aplicar `supabase/reviews.sql` después de `fulfillment.sql`. El comprador puede
+calificar de 1 a 5 al proveedor ganador una sola vez por subasta, únicamente
+cuando la entrega figure como completada. El comentario es opcional y queda
+limitado a 1000 caracteres. Comprador y ganador ven la evaluación de esa
+operación y el promedio de operaciones completadas del proveedor en el panel
+de cierre. No se publica un directorio de reseñas ni se garantiza calidad futura.
+Comprobar que un tercero, el ganador y un comprador sin entrega completada no
+puedan registrar una evaluación mediante la RPC; repetirla debe ser rechazado.
+
+### Posiciones de las ofertas
+
+Aplicar `supabase/bid-rankings.sql` después de `professional-marketplace.sql`.
+El detalle muestra primer y segundo lugar según la mejor oferta de cada proveedor;
+las ofertas anteriores permanecen en el historial. La RPC conserva la autorización
+de `list_auction_offers` y no devuelve identificadores de proveedores. El comprador
+ve nombres autorizados; otros proveedores ven las identidades reservadas y reconocen
+sus propias ofertas. `bids` debe estar en la publicación `supabase_realtime`
+(`supabase/realtime-bids.sql`). Si el canal falla, el detalle consulta cada 15 segundos.
+Ejecutar `supabase/test-new-flows.sql` para probar dos posiciones, una oferta anterior
+sin posición y la reversión de los datos de ensayo.
+
 Aplicar `supabase/auction-images.sql` y después `supabase/professional-marketplace.sql`
 cuando estén instalados marketplace, awards, profile-whatsapp y chat.
 No ejecutar scripts antiguos de permisos después. La migración profesional conserva las
