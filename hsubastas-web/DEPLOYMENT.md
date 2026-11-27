@@ -128,8 +128,9 @@ Las órdenes anteriores mantienen su tarifa reservada y no se presentan como
 calculadas al 3% si carecen de esos metadatos. No se recalculan cobros existentes.
 No se crean nuevos cobros para registros pendientes, denegados o reembolsados:
 soporte debe revisar esos casos. Los reembolsos se gestionan en PayPal; su estado
-se consulta al actualizar el panel. No hay webhooks ni conciliación en segundo plano:
-no utilizar esta tabla como un libro contable actualizado sin abrir/consultar el cierre.
+se consulta al actualizar el panel. El webhook verificado de capturas se describe
+más abajo; no cubre todavía reembolsos ni contracargos en segundo plano. No utilizar
+esta tabla como un libro contable completo sin reconciliación operativa.
 No se habilitan funciones del marketplace basándose en un mensaje del navegador.
 
 Para Live: habilitar recepción de pagos para la cuenta Business del comercio,
@@ -188,7 +189,8 @@ las variables de Vercel; son públicas. Configurar opcionalmente GA y redes seg�
 Agregar la URL HTTPS de Vercel y/o hsubastas.com.bo en APP_ORIGINS, en Auth Redirect
 URLs y en Site URL de Supabase. Configurar el dominio y DNS desde Vercel.
 Las rutas hash actuales no necesitan rewrites. Cambiar variables VITE_ requiere
-un nuevo build. El repositorio queda listo para desplegar; no se despliega automáticamente.
+un nuevo build. El frontend se publicó desde GitHub en Vercel el 27 de noviembre
+de 2026; futuros cambios requieren verificar que el despliegue automático termine.
 
 La vista `/#/tecnologia`, enlazada desde el footer, explica React/Tailwind, Supabase,
 PayPal API y el despliegue preparado para Vercel. Se mantienen menú horizontal fijo,
@@ -345,6 +347,29 @@ sus propias ofertas. `bids` debe estar en la publicación `supabase_realtime`
 (`supabase/realtime-bids.sql`). Si el canal falla, el detalle consulta cada 15 segundos.
 Ejecutar `supabase/test-new-flows.sql` para probar dos posiciones, una oferta anterior
 sin posición y la reversión de los datos de ensayo.
+
+### Conciliación automática PayPal Sandbox
+
+Aplicar `supabase/paypal-webhooks.sql` después de `payments.sql`. Desplegar
+`paypal-webhook` con `verify_jwt=false`: PayPal no envía JWT Supabase, por lo que
+la función exige los encabezados de PayPal y pide a su API oficial verificar la
+firma antes de usar `service_role`. Configurar el Webhook ID de la aplicación REST
+Sandbox como `PAYPAL_WEBHOOK_ID` en los secretos de Supabase. El endpoint es
+`https://TU_PROJECT_REF.supabase.co/functions/v1/paypal-webhook`.
+
+Con las credenciales Sandbox en `.env.paypal-server`, ejecutar
+`node scripts/ensure-paypal-webhook.mjs --register` para registrar o recuperar el
+webhook de esta aplicación; guarda el ID en el archivo local ignorado por Git.
+Después ejecutar `npx.cmd supabase secrets set --remote=TU_PROJECT_REF --env-file .env.paypal-server`.
+El registro incluye eventos `PAYMENT.CAPTURE.COMPLETED`, `PENDING` y `DENIED`.
+La RPC registra cada ID de evento una sola vez y valida orden, captura, importe,
+moneda y entorno. Un evento pendiente no degrada un pago ya completado. Eventos
+ajenos quedan ignorados. La prueba `supabase/test-paypal-webhooks.sql` usa una
+transacción reversible; `npm.cmd test` verifica el cuerpo original y firmas
+rechazadas. Falta ejecutar una captura Sandbox real para observar una entrega
+genuina de PayPal. Los reembolsos siguen reconciliándose al consultar el panel.
+
+Referencia: [verificación oficial de webhooks](https://developer.paypal.com/api/rest/webhooks/rest/).
 
 Aplicar `supabase/auction-images.sql` y después `supabase/professional-marketplace.sql`
 cuando estén instalados marketplace, awards, profile-whatsapp y chat.

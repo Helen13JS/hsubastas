@@ -1,2 +1,6 @@
 [functions.paypal-checkout]
 verify_jwt = true
+
+[functions.paypal-webhook]
+# PayPal no envía un JWT Supabase; la función verifica la firma con la API oficial.
+verify_jwt = false

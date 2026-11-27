@@ -6,7 +6,7 @@ Fecha: 27 de noviembre de 2026. Proyecto remoto Supabase: `hsubastas`.
 
 | Área | Resultado | Alcance |
 |---|---|---|
-| Suite local | 69 pruebas aprobadas, 0 fallos | Auth, subastas, ofertas, búsqueda, pagos, QR, chat y notificaciones con dobles; componentes React. |
+| Suite local | 72 pruebas aprobadas, 0 fallos | Auth, subastas, ofertas, búsqueda, pagos, QR, chat, notificaciones y firma del webhook con dobles; componentes React. |
 | Compilación Vite | Correcta | `npm.cmd run build` generó `dist`. |
 | Revisión Git | Correcta | `git diff --check`; únicamente avisos de finales de línea. |
 | Dependencias | 0 vulnerabilidades informadas | `npm audit` en la comprobación local anterior. |
@@ -20,7 +20,7 @@ Fecha: 27 de noviembre de 2026. Proyecto remoto Supabase: `hsubastas`.
 
 ## Reejecución del 27 de noviembre
 
-- `npm.cmd test`: 69/69 pruebas aprobadas; pruebas de rutas y sintaxis de la función de PayPal correctas.
+- `npm.cmd test`: 72/72 pruebas aprobadas; pruebas de rutas y sintaxis de las funciones PayPal correctas.
 - `npm.cmd run build`: compilación de producción correcta.
 - `npm.cmd audit --audit-level=moderate`: 0 vulnerabilidades informadas.
 - `node scripts/probe-remote.mjs`: catálogo y búsqueda HTTP 200; cuatro recursos privados rechazaron acceso anónimo con HTTP 401.
@@ -34,6 +34,13 @@ Fecha: 27 de noviembre de 2026. Proyecto remoto Supabase: `hsubastas`.
 - `test-new-flows.sql` comprobó remotamente tres pujas de dos proveedores: 700 BOB en primer lugar, 800 BOB en segundo y la oferta antigua de 900 BOB sin posición. La transacción terminó en `ROLLBACK`.
 - Se verificó que `auctions` y `bids` están publicadas en `supabase_realtime`. El cliente vuelve a consultar la clasificación al recibir un INSERT y usa sondeo de 15 segundos como respaldo.
 - El componente se comprobó a 1440, 390 y 320 px sin desbordamiento horizontal. La suite local, compilación y prueba anónima HTTP 401 de la RPC de posiciones pasaron.
+
+## Webhook PayPal Sandbox
+
+- Se aplicó `paypal-webhooks.sql` y pasó `test-paypal-webhooks.sql` en una transacción con `ROLLBACK`: evento duplicado, importe distinto y degradación de estado rechazados.
+- El receptor `paypal-webhook` está desplegado. La aplicación PayPal Sandbox tiene registrada su URL y el Webhook ID está configurado como secreto de Supabase; no se imprimieron Client Secret ni tokens.
+- Una petición sin firma recibió HTTP 401 `INVALID_SIGNATURE`. La prueba local conserva el JSON original al pedir verificación a PayPal y rechaza una firma o certificado inválidos.
+- Falta generar una captura Sandbox auténtica desde la cuenta compradora para observar la entrega del webhook y confirmar el recibo extremo a extremo. Los eventos simulados de PayPal no sustituyen esta prueba de firma mediante postback.
 
 ## Estado de datos y límites
 

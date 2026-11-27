@@ -10,7 +10,7 @@ Revisión del 27 de noviembre de 2026. El código y las migraciones nuevas está
 - Panel personal; panel administrativo con métricas, moderación, verificación de proveedores, reclamos, soporte y revisión de QR.
 - Seguimiento de entrega, reclamos, resolución administrativa y evaluación del proveedor tras completar la operación.
 - Avisos persistentes y cierre programado de plazos mediante `pg_cron`.
-- Comisión de servicio del 3% calculada en servidor, PayPal Orders API con entorno Sandbox y QR bancario con comprobante y verificación administrativa.
+- Comisión de servicio del 3% calculada en servidor, PayPal Orders API en Sandbox y webhook verificado para capturas completadas, pendientes o denegadas; QR bancario con comprobante y verificación administrativa.
 
 ## Para poner en operación esta versión
 
@@ -25,7 +25,7 @@ Revisión del 27 de noviembre de 2026. El código y las migraciones nuevas está
 
 ## Funciones adicionales antes de una operación comercial amplia
 
-1. **Pagos y conciliación:** webhooks de PayPal con firma verificada, deduplicación y procesamiento persistente; flujo administrativo de reembolsos y revisión de contracargos. Actualmente el estado se reconcilia al consultar el panel, sin proceso automático de fondo.
+1. **Pagos y conciliación:** el webhook Sandbox ya verifica firma y procesa capturas de forma idempotente. Falta una prueba con captura real, y automatizar reembolsos, contracargos y conciliación operativa adicional. El panel también puede consultar PayPal directamente.
 2. **Documentos y confianza:** anexos técnicos originales por subasta y propuesta, carga privada de documentos institucionales para verificación, vencimiento y renovación de credenciales.
 3. **Reglas comerciales:** definir decremento mínimo, retiro o corrección de ofertas, elegibilidad, adjudicación antes o después del vencimiento, y posibles extensiones de plazo. Las reglas actuales exigen una oferta menor y permiten al comprador adjudicar una puja válida mientras la subasta siga abierta o haya vencido.
 4. **Administración:** suspensión de cuentas con motivo, separación de permisos de soporte, pagos y moderación, y auditoría completa de esas acciones. La administración actual usa una lista de administradores y el panel cubre revisión, no control integral de cuentas.

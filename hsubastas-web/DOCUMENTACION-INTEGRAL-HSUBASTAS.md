@@ -160,7 +160,7 @@ El panel de cierre aparece únicamente cuando existe una adjudicación autorizad
 
 **QR:** el servidor crea una operación con importe calculado, beneficiario y QR de la cuenta de la plataforma. El comprador adjunta comprobante en un canal privado. Administración revisa el abono en el banco y registra aprobación o rechazo con evento de auditoría.
 
-PayPal Sandbox aparece como modo separado y no cuenta como pago real. Reembolsos se tramitan en PayPal y no hay un flujo administrativo completo de reembolso dentro del portal. No existen webhooks de pago con procesamiento persistente en segundo plano en el alcance documentado.
+PayPal Sandbox aparece como modo separado y no cuenta como pago real. El webhook Sandbox verifica la firma mediante PayPal y registra de forma idempotente capturas completadas, pendientes o denegadas; falta una prueba con una captura genuina. Reembolsos se tramitan en PayPal y no hay un flujo administrativo completo de reembolso dentro del portal.
 
 ### 7.8 Seguimiento de entrega y reclamos
 
@@ -300,7 +300,7 @@ El SEO incluye título y descripción generales y preparación de GA4 opcional. 
 1. **Recuperación de cuenta en producción:** verificar SMTP, entrega del correo, enlaces vencidos y redirects del dominio. El flujo de interfaz y Auth ya está incorporado.
 2. **Cierre y vencimiento del lado servidor:** ya existe migración para registrar plazos y notificar una vez; falta habilitar y comprobar `pg_cron` en el entorno remoto y definir cuándo una subasta vencida se declarará desierta.
 3. **Reglas completas de competencia:** publicar reglas de elegibilidad, decremento mínimo, desempates, retiro/corrección, prórroga por oferta tardía y fundamento para adjudicar o declarar desierta.
-4. **Pagos fiables en producción:** configurar comercio PayPal Live; verificar webhooks firmados, eventos duplicados, reconciliación en segundo plano, reversos y reembolsos; probar recibos, errores y conciliación contable.
+4. **Pagos fiables en producción:** configurar comercio PayPal Live; probar webhooks firmados con capturas reales, reversos y reembolsos; conciliar recibos y errores con la contabilidad.
 5. **Ampliación de entrega:** ya se registran aceptación, entrega en curso, recepción y conformidad; faltan evidencias adjuntas, plazos acordados, retrasos y rechazo motivado.
 6. **Ampliación de disputas:** ya hay reclamo y resolución motivada; faltan evidencias, asignación, plazos de respuesta, apelación y vinculación con reembolsos cuando corresponda.
 7. **Políticas comerciales y legales:** publicar términos, privacidad, comisiones, cancelaciones, retención y tratamiento de datos, revisados por asesores competentes para el país y el modelo de operación.
