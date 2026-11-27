@@ -1,6 +1,6 @@
 # HSubastas: estado y pendientes profesionales
 
-Revisión del 27 de noviembre de 2026. El código y las migraciones nuevas están aplicados en el proyecto Supabase de HSubastas. El frontend actualizado todavía debe publicarse en Vercel. [Pruebas y límites](TEST-REPORT-2026-11-27.md).
+Revisión del 27 de noviembre de 2026. El código y las migraciones nuevas están aplicados en Supabase. El commit `9501eff` se envió a GitHub y Vercel publicó un archivo que contiene los paneles nuevos y las posiciones de pujas. [Pruebas y límites](TEST-REPORT-2026-11-27.md).
 
 ## Ya implementado
 
@@ -16,7 +16,7 @@ Revisión del 27 de noviembre de 2026. El código y las migraciones nuevas está
 
 | Prioridad | Pendiente | Criterio de cierre |
 |---|---|---|
-| Alta | Desplegar frontend actualizado | Publicar `dist` desde el repositorio en Vercel y repetir pruebas en el dominio real. |
+| Alta | Validación final en el dominio | La versión nueva está publicada; recorrer los flujos autenticados en `hsubastas.vercel.app` con cuentas reales. |
 | Alta | Probar PayPal Sandbox de extremo a extremo | Comprador y ganador distintos; crear orden, aprobar con cuenta Personal de prueba, capturar, recargar y comprobar un solo recibo y el importe del 3%. Sandbox no representa dinero real. |
 | Alta | Probar QR con banco y administración | Cargar el QR bancario auténtico, iniciar operación, presentar comprobante y confirmar solo tras verificar el abono. |
 | Alta | Probar dos o tres sesiones reales | Publicación, pujas, adjudicación, chat privado, entrega, reclamo, evaluación y denegación de acceso a un tercero. |

@@ -33,6 +33,7 @@ Fecha: 27 de noviembre de 2026. Proyecto remoto Supabase: `hsubastas`.
 - `bid-rankings.sql` aplicado en Supabase. La clasificación considera la mejor oferta de cada proveedor y conserva las anteriores en el historial.
 - `test-new-flows.sql` comprobó remotamente tres pujas de dos proveedores: 700 BOB en primer lugar, 800 BOB en segundo y la oferta antigua de 900 BOB sin posición. La transacción terminó en `ROLLBACK`.
 - Se verificó que `auctions` y `bids` están publicadas en `supabase_realtime`. El cliente vuelve a consultar la clasificación al recibir un INSERT y usa sondeo de 15 segundos como respaldo.
+- El componente se comprobó a 1440, 390 y 320 px sin desbordamiento horizontal. La suite local, compilación y prueba anónima HTTP 401 de la RPC de posiciones pasaron.
 
 ## Estado de datos y límites
 
@@ -40,11 +41,12 @@ Fecha: 27 de noviembre de 2026. Proyecto remoto Supabase: `hsubastas`.
 - Las pruebas SQL transaccionales usaron cuentas existentes y revertieron los datos creados. No se ejecutaron pagos, transferencias QR ni mensajes reales.
 - Docker Desktop arrancó, pero la descarga de PostgreSQL local dejó el motor Docker respondiendo con errores 500. La validación SQL se completó en Supabase remoto mediante transacciones con `ROLLBACK`.
 - Las pruebas locales de PayPal y QR usan dobles. Falta una compra Sandbox real con cuenta Personal de prueba y comprobación del recibo en Supabase. No se probó Live.
+- El QR bancario todavía no tiene una configuración activa en Supabase; requiere la imagen original del banco y el beneficiario para habilitarse con seguridad.
 - Falta una prueba de interfaz con dos sesiones reales, una de comprador y otra de proveedor, para validar chat en tiempo real y la experiencia completa. Las pruebas SQL ya comprobaron los permisos y cambios de estado principales.
-- El frontend compilado no se publicó automáticamente en Vercel; será visible allí tras desplegar el repositorio actualizado.
+- El commit `9501eff` se publicó en GitHub `main`. Vercel sirvió una versión nueva con HTTP 200; el archivo JavaScript publicado contiene la clasificación y los paneles personal y administrativo. Las vistas autenticadas siguen pendientes de una prueba en navegador con cuentas reales.
 
 ## Próximas comprobaciones
 
 1. Publicar una subasta nueva con fecha futura y recorrer registro, oferta, adjudicación, entrega, disputa y evaluación en dos navegadores.
 2. Completar un pago PayPal Sandbox y un flujo QR con verificación administrativa, comprobando los registros de cada método.
-3. Desplegar el frontend en Vercel y repetir la revisión móvil y de orígenes autorizados en el dominio público.
+3. Repetir la revisión móvil y de orígenes autorizados en el dominio público con cuentas reales.
